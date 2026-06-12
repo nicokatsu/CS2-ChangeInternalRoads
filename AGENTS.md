@@ -1,0 +1,65 @@
+# ChangeInternalRoads Agent Notes
+
+## Project Overview
+
+Cities: Skylines II C# mod for using the vanilla road Replace/Upgrade tool on building and building-upgrade internal subnet roads.
+
+V2 patches `Game.Tools.NetToolSystem` with Harmony so the vanilla road tool can raycast and authorize safe building-owned internal `Game.Net.SubNet` edges. It intentionally does instance-level changes through the vanilla tool pipeline only.
+
+## Build / Test Commands
+
+- Build Debug: `dotnet build ChangeInternalRoads.csproj -c Debug`
+- Build Release: `dotnet build ChangeInternalRoads.csproj -c Release`
+- Build output is deployed by the CS2 mod toolchain to the LocalLow `Mods\ChangeInternalRoads` folder during build.
+- The UI is an official `npx-create-csii-ui-mod` scaffold under `UI/`; the csproj runs `npm.cmd install` when `UI\node_modules` is missing and `npm.cmd run build` after the C# build.
+- In-game validation still needs manual playtesting in Cities: Skylines II.
+
+## Runtime Behavior
+
+- The `internal roads` tool-options toggle defaults off and persists to `Application.persistentDataPath\ModsData\ChangeInternalRoads\settings.json`.
+- The toggle is injected into the vanilla mouse tool options UI using `game-ui/game/components/tool-options/mouse-tool-options/mouse-tool-options.tsx` and binding group `changeInternalRoads`.
+- Use the vanilla road tool's Replace/Upgrade mode directly. Select a target road/path or upgrade, then click a supported building-owned internal road edge.
+- Changes are instance-level savegame changes produced through the vanilla tool pipeline. The mod does not mutate authoring `ObjectSubNets` or call `PrefabSystem.UpdatePrefab`.
+
+## Publishing Notes
+
+- First-time Paradox Mods publishing uses `Properties\PublishProfiles\PublishNewMod.pubxml`; keep `ModId` empty until the first upload returns an id.
+- The publish thumbnail is `Properties\Thumbnail.png` and should stay platform-friendly: `1024x1024`, `1:1`, and under `2MB`.
+- Keep `Properties\PublishConfiguration.xml` player-facing and release-specific; remove empty template-only fields instead of publishing blank tags, dependencies, DLCs, or external links.
+- Do not treat a build or package as public-release-ready without packaged-build in-game validation, or an explicit user override acknowledging the missing gameplay verification.
+
+## Logging Conventions
+
+- All mod diagnostics go through `Mod.log.Info`.
+- Failure-path messages use `[ERROR]` in the message text instead of warning/error logger calls.
+- Look under the CS2 `Logs` directory for this mod's own log first when diagnosing ordinary behavior. Check `Player.log` only for startup, Unity, crash, or errors that may not reach the mod logger.
+- Diagnostic logs should show target prefab state, skipped work and why, raycast flag changes, authorized internal edge details, owner/entity IDs, lane profile, and other high-volume diagnostic context.
+- V2 native-tool logs use `[NativeTool]` and `[NativeTool.Verify]` prefixes. Logs should identify Harmony patch installation, authorized internal edge owner prefab/subnet index/source-target prefab, and verification result.
+
+## V2 Architecture Notes
+
+- `InternalRoadNativeToolPatchSystem` runs at `SystemUpdatePhase.ToolUpdate`.
+- `InternalRoadOptionsUISystem` runs at `SystemUpdatePhase.UIUpdate` and controls `InternalRoadNativeToolPatchSystem.SetInternalRoadsEnabled`; keep Harmony patches installed and gate behavior through that shared feature state.
+- Harmony dependency: `Lib.Harmony` 2.2.2. The local debug deploy should include `0Harmony.dll`.
+- Patched vanilla methods on local `Game.dll` Steam build `23468665`:
+  - `NetToolSystem.InitializeRaycast`: in Replace mode, keep sub-element raycast and clear `IgnoreSecondary`. Do not force `UpgradeIsMain`; it can make the owner building highlight instead of the internal edge.
+  - `NetToolSystem.FilterRaycastResult`: when vanilla returns no usable result for a raycast hit, authorize a supported building-owned internal edge and return that edge as the replace control point. Do not override a non-null vanilla result.
+  - static `NetToolSystem.AllowUpgrade(Entity,bool,bool,ref ComponentLookup<Owner>,ref ComponentLookup<Edge>)`: allow only the short-lived edge whitelist produced by the filter patch.
+  - `NetToolSystem.UpdateCourse`: replace `GameModeExtensions.IsEditor()` calls with the internal-edge whitelist helper so Burst-generated course/update logic accepts building-owned internal edges.
+  - `NetToolSystem.SnapControlPoints`: replace `GameModeExtensions.IsEditor()` calls so owned internal curves can snap.
+- Owner building/lot highlight is intentionally left to the vanilla tool.
+- Internal edge authorization state is centralized in `InternalRoadNativeToolPatchSystem.AllowedEdgeHistory`; use it instead of adding new ad hoc loops over recent allowed edges.
+- Supported subnet filter is intentionally broad in V2: any non-null `NetGeometryPrefab` can pass. Lane/profile details are logged, while track, waterway, pedestrian, utility, and similar geometry nets are left for the vanilla tool pipeline to accept or reject.
+- Verification watches the clicked owner entity's `Game.Net.SubNet` buffer at the recorded subnet index for target prefab or upgrade state.
+- Known limitation: node-only upgrades and exotic internal networks may still be rejected or fail verification. Treat in-game testing with pathfinding/debug gizmos as required.
+
+## References
+
+- CS2 Steam build used for the initial compatibility notes: `23468665`.
+- Wiki: https://cs2.paradoxwikis.com/Creating_a_Tool oldid 4680
+- Wiki: https://cs2.paradoxwikis.com/Creating_UI_And_Code_Mods
+- Wiki: https://cs2.paradoxwikis.com/Modding_Toolchain
+- Wiki: https://cs2.paradoxwikis.com/Assets:_Package%2C_Share_and_Upload
+- Wiki: https://cs2.paradoxwikis.com/Systems
+- Official local UI scaffold: `<GAME_ROOT>\Cities2_Data\Content\Game\.ModdingToolchain\npx-create-csii-ui-mod` from installed game build `23468665`.
+- Local decompiled reference: `<GAME_ROOT>\Cities2_Data\Managed\Game.dll`
