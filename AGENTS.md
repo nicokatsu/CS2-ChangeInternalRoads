@@ -32,9 +32,11 @@ V2 patches `Game.Tools.NetToolSystem` with Harmony so the vanilla road tool can 
 
 - All mod diagnostics go through `Mod.log.Info`.
 - Failure-path messages use `[ERROR]` in the message text instead of warning/error logger calls.
+- Release builds keep only necessary logs: lifecycle, feature/config state, patch registration/failure, authorized internal-edge summary, verification result, and exceptions.
+- Debug builds keep full diagnostics through `Mod.LogDebugInfo` / `Mod.LogDebugException`; debug-only calls use `[Conditional("DEBUG")]` so they are compiled out of Release builds.
 - Look under the CS2 `Logs` directory for this mod's own log first when diagnosing ordinary behavior. Check `Player.log` only for startup, Unity, crash, or errors that may not reach the mod logger.
-- Diagnostic logs should show target prefab state, skipped work and why, raycast flag changes, authorized internal edge details, owner/entity IDs, lane profile, and other high-volume diagnostic context.
-- V2 native-tool logs use `[NativeTool]` and `[NativeTool.Verify]` prefixes. Logs should identify Harmony patch installation, authorized internal edge owner prefab/subnet index/source-target prefab, and verification result.
+- Debug logs should show target prefab state, skipped work and why, raycast flag changes, authorized internal edge details, owner/entity IDs, lane profile, and other high-volume diagnostic context.
+- V2 native-tool logs use `[NativeTool]` and `[NativeTool.Verify]` prefixes. Release logs should identify Harmony patch installation, authorized internal edge owner prefab/subnet index/source-target prefab, and verification result.
 
 ## V2 Architecture Notes
 
@@ -49,7 +51,7 @@ V2 patches `Game.Tools.NetToolSystem` with Harmony so the vanilla road tool can 
   - `NetToolSystem.SnapControlPoints`: replace `GameModeExtensions.IsEditor()` calls so owned internal curves can snap.
 - Owner building/lot highlight is intentionally left to the vanilla tool.
 - Internal edge authorization state is centralized in `InternalRoadNativeToolPatchSystem.AllowedEdgeHistory`; use it instead of adding new ad hoc loops over recent allowed edges.
-- Supported subnet filter is intentionally broad in V2: any non-null `NetGeometryPrefab` can pass. Lane/profile details are logged, while track, waterway, pedestrian, utility, and similar geometry nets are left for the vanilla tool pipeline to accept or reject.
+- Supported subnet filter is intentionally broad in V2: any non-null `NetGeometryPrefab` can pass. Lane/profile details are logged in Debug builds, while track, waterway, pedestrian, utility, and similar geometry nets are left for the vanilla tool pipeline to accept or reject.
 - Verification watches the clicked owner entity's `Game.Net.SubNet` buffer at the recorded subnet index for target prefab or upgrade state.
 - Known limitation: node-only upgrades and exotic internal networks may still be rejected or fail verification. Treat in-game testing with pathfinding/debug gizmos as required.
 
