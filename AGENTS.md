@@ -43,12 +43,17 @@ V2 patches `Game.Tools.NetToolSystem` with Harmony so the vanilla road tool can 
 - `InternalRoadNativeToolPatchSystem` runs at `SystemUpdatePhase.ToolUpdate`.
 - `InternalRoadOptionsUISystem` runs at `SystemUpdatePhase.UIUpdate` and controls `InternalRoadNativeToolPatchSystem.SetInternalRoadsEnabled`; keep Harmony patches installed and gate behavior through that shared feature state.
 - Harmony dependency: `Lib.Harmony` 2.2.2. The local debug deploy should include `0Harmony.dll`.
-- Patched vanilla methods on local `Game.dll` Steam build `23468665`:
+- Patched vanilla methods on local `Game.dll` Steam build `23700737`:
   - `NetToolSystem.InitializeRaycast`: in Replace mode, keep sub-element raycast and clear `IgnoreSecondary`. Do not force `UpgradeIsMain`; it can make the owner building highlight instead of the internal edge.
   - `NetToolSystem.FilterRaycastResult`: when vanilla returns no usable result for a raycast hit, authorize a supported building-owned internal edge and return that edge as the replace control point. Do not override a non-null vanilla result.
   - static `NetToolSystem.AllowUpgrade(Entity,bool,bool,ref ComponentLookup<Owner>,ref ComponentLookup<Edge>)`: allow only the short-lived edge whitelist produced by the filter patch.
   - `NetToolSystem.UpdateCourse`: replace `GameModeExtensions.IsEditor()` calls with the internal-edge whitelist helper so Burst-generated course/update logic accepts building-owned internal edges.
   - `NetToolSystem.SnapControlPoints`: replace `GameModeExtensions.IsEditor()` calls so owned internal curves can snap.
+- Compatibility check on `23700737` (2026-06-22):
+  - All existing Harmony target members still exist.
+  - `SnapControlPoints` and `UpdateCourse` still contain one `GameModeExtensions.IsEditor()` call each.
+  - The vanilla UI module paths used by `VanillaComponentResolver` are still present in `Cities2_Data\Content\Game\UI\index.js`.
+  - The game added a longer static `NetToolSystem.AllowUpgrade` overload used by `AddControlPoints`; it calls the existing shorter static overload after new auxiliary/fixed-net prefab checks. Keep the current shorter-overload postfix unless in-game evidence shows a supported building-owned road is rejected specifically by the new pre-checks.
 - Owner building/lot highlight is intentionally left to the vanilla tool.
 - Internal edge authorization state is centralized in `InternalRoadNativeToolPatchSystem.AllowedEdgeHistory`; use it instead of adding new ad hoc loops over recent allowed edges.
 - Supported subnet filter is intentionally broad in V2: any non-null `NetGeometryPrefab` can pass. Lane/profile details are logged in Debug builds, while track, waterway, pedestrian, utility, and similar geometry nets are left for the vanilla tool pipeline to accept or reject.
@@ -57,7 +62,7 @@ V2 patches `Game.Tools.NetToolSystem` with Harmony so the vanilla road tool can 
 
 ## References
 
-- CS2 Steam build used for the initial compatibility notes: `23468665`.
+- CS2 Steam build id observed via Cities2-MCP source status: `23700737` (checked 2026-06-22); previous compatibility notes used `23468665`.
 - Wiki: https://cs2.paradoxwikis.com/Creating_a_Tool oldid 4680
 - Wiki: https://cs2.paradoxwikis.com/Creating_UI_And_Code_Mods
 - Wiki: https://cs2.paradoxwikis.com/Modding_Toolchain
