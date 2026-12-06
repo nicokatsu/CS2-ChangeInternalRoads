@@ -1,6 +1,8 @@
 import { bindValue, trigger, useValue } from "cs2/api";
+import { useLocalization } from "cs2/l10n";
 import { ModuleRegistryExtend } from "cs2/modding";
 import { Children, cloneElement, isValidElement, ReactElement, ReactNode } from "react";
+import english from "../../../Locales/en-US.json";
 import internalRoadsIcon from "../imgs/internal-roads.svg";
 import { VanillaComponentResolver } from "./VanillaComponentResolver";
 
@@ -11,10 +13,10 @@ type ExtendableComponentResult = {
 } & ReactElement;
 
 const group = "changeInternalRoads";
+const titleKey = "ChangeInternalRoads.INTERNAL_ROADS";
+const tooltipKey = "ChangeInternalRoads.INTERNAL_ROADS_TOOLTIP";
 const internalRoadsEnabled$ = bindValue<boolean>(group, "internalRoadsEnabled", false);
 const showInternalRoadsToggle$ = bindValue<boolean>(group, "showInternalRoadsToggle", false);
-const sectionTitle = "Internal Roads";
-const tooltipText = "Enable internal road replacement.";
 
 const withAppendedToolSection = (result: ExtendableComponentResult, section: JSX.Element) => {
     if (!isValidElement(result)) {
@@ -36,19 +38,20 @@ const InternalRoadsToolSection = () => {
     const focusDisabled = vanilla?.FOCUS_DISABLED;
     const enabled = useValue(internalRoadsEnabled$);
     const show = useValue(showInternalRoadsToggle$);
+    const { translate } = useLocalization();
 
     if (!show || !Section || !ToolButton) {
         return null;
     }
 
     return (
-        <Section title={sectionTitle}>
+        <Section title={translate(titleKey, english[titleKey])}>
             <ToolButton
                 src={internalRoadsIcon}
                 selected={enabled}
                 focusKey={focusDisabled}
                 className={toolButtonTheme?.ToolButton}
-                tooltip={tooltipText}
+                tooltip={translate(tooltipKey, english[tooltipKey])}
                 onSelect={() => trigger(group, "setInternalRoadsEnabled", !enabled)}
             />
         </Section>

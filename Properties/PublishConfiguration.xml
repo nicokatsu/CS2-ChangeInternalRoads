@@ -14,7 +14,7 @@ Replace or upgrade these internal networks inside buildings:
 - Rail tracks
 
 ## Notes
-- Use the **Internal Roads** toggle to enable this feature.
+- In Replace/Upgrade mode, turn on **Internal Roads**. The label and tooltip follow your game language.
 - Not supported yet: invisible roads.
 - Uses the game's native Replace/Upgrade rules; invalid swaps, such as rail track to subway track, remain blocked.
 - Buildings with upgrades may conflict with edited internal networks; use with Anarchy if placement is blocked.
@@ -33,12 +33,12 @@ Replace or upgrade these internal networks inside buildings:
 	<!--Tag, can be set multiple times-->
 	<Tag Value="Code Mod" />
 	<!--Version of the mod-->
-	<ModVersion Value="1.0.1" />
+	<ModVersion Value="1.0.2" />
 	<!--Recommended version of the base game to use the mod-->
-	<GameVersion Value="1.6.*" />
+	<GameVersion Value="1.7.*" />
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 	<ChangeLog>
-Reduced log output.
+Added localization.
 	</ChangeLog>
 	<!--Supported values Public, Private, Unlisted-->
 	<AccessLevel Value="Public" />

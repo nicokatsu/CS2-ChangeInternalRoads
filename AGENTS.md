@@ -21,6 +21,13 @@ V2 patches `Game.Tools.NetToolSystem` with Harmony so the vanilla road tool can 
 - Use the vanilla road tool's Replace/Upgrade mode directly. Select a target road/path or upgrade, then click a supported building-owned internal road edge.
 - Changes are instance-level savegame changes produced through the vanilla tool pipeline. The mod does not mutate authoring `ObjectSubNets` or call `PrefabSystem.UpdatePrefab`.
 
+## Tool Options Localization
+
+- Keep player-facing strings in `Locales/<localeId>.json` as flat UTF-8 dictionaries with `ChangeInternalRoads.` keys. All 12 IDs match `Content\Game\Locale.cok` (Steam build `26983845`, checked 2026-12-06). Preserve case, especially `zh-HANS` and `zh-HANT`.
+- MSBuild copies `Locales\*.json` beside the DLL under `Locales`. `Services/InternalRoadLocalization.cs` scans that directory on mod load and registers each file as a game-provided `MemorySource`. It removes the same instances on disposal. Check `[Localization]` in `Logs\ChangeInternalRoads.log` for counts, active locale, and skipped files.
+- In `UI/src/mods/internal-roads-tool-section.tsx`, call `useLocalization()` before the visibility guard and translate during render. The UI imports `Locales/en-US.json` for its bundled fallback. Rebuild after changing source files. Test the title and hover text in Replace/Upgrade mode after changing languages with the toggle on and off.
+- References: https://cs2.paradoxwikis.com/Localize_your_mod (oldid 4770), local `Cities2_Data\Managed\Colossal.Localization.dll` (`LocalizationManager`, `MemorySource`) and `Content\Game\.ModdingToolchain\ColossalOrder.ModTemplate.1.0.0.nupkg` from build `26983845`.
+
 ## Publishing Notes
 
 - First-time Paradox Mods publishing uses `Properties\PublishProfiles\PublishNewMod.pubxml`; keep `ModId` empty until the first upload returns an id.

@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using ChangeInternalRoads.Services;
 using ChangeInternalRoads.Systems;
 using Colossal.Logging;
 using Game;
@@ -14,21 +15,26 @@ namespace ChangeInternalRoads
 
         public static readonly ILog log = LogManager.GetLogger(ModId).SetShowsErrorsInUI(false);
 
+        private InternalRoadLocalization localization;
+
         public void OnLoad(UpdateSystem updateSystem)
         {
-            LogInfo(nameof(OnLoad));
+            LogInfo($"{nameof(OnLoad)} assemblyVersion={typeof(Mod).Assembly.GetName().Version}");
 
-            if (GameManager.instance.modManager.TryGetExecutableAsset(this, out var asset))
-            {
-                LogDebugInfo($"Current mod asset at {asset.path}");
-            }
+            string assetPath = GameManager.instance.modManager.TryGetExecutableAsset(this, out var asset)
+                ? asset.path
+                : typeof(Mod).Assembly.Location;
+            LogDebugInfo($"Current mod asset at {assetPath}");
 
+            localization = new InternalRoadLocalization(GameManager.instance.localizationManager);
+            localization.Load(assetPath);
             updateSystem.UpdateAt<InternalRoadNativeToolPatchSystem>(SystemUpdatePhase.ToolUpdate);
             updateSystem.UpdateAt<InternalRoadOptionsUISystem>(SystemUpdatePhase.UIUpdate);
         }
 
         public void OnDispose()
         {
+            localization?.Dispose();
             LogDebugInfo(nameof(OnDispose));
         }
 

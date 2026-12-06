@@ -2,6 +2,7 @@
 
 	<PropertyGroup>
 		<Configurations>Debug;Release</Configurations>
+		<Version>1.0.2</Version>
 	
 		<!--The file where mod information which is required for publishing mod on PDX mods are stored-->
 		<PublishConfigurationPath>Properties\PublishConfiguration.xml</PublishConfigurationPath>
@@ -16,6 +17,9 @@
 			<Private>false</Private>
 		</Reference>
 		<Reference Include="Colossal.Core">
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="Colossal.Localization">
 			<Private>false</Private>
 		</Reference>
 		<Reference Include="Colossal.Logging">
@@ -58,6 +62,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<None Update="Locales\*.json" CopyToOutputDirectory="PreserveNewest" />
+		<None Update="ThirdPartyNotices.txt" CopyToOutputDirectory="PreserveNewest" />
 		<None Include="$(ModPropsFile)" Link="Properties\Mod.props" />
 		<None Include="$(ModTargetsFile)" Link="Properties\Mod.targets" />
 	</ItemGroup>
