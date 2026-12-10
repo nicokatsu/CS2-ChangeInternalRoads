@@ -33,12 +33,12 @@ Replace or upgrade these internal networks inside buildings:
 	<!--Tag, can be set multiple times-->
 	<Tag Value="Code Mod" />
 	<!--Version of the mod-->
-	<ModVersion Value="1.0.2" />
+	<ModVersion Value="1.0.3" />
 	<!--Recommended version of the base game to use the mod-->
 	<GameVersion Value="1.7.*" />
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 	<ChangeLog>
-Added localization.
+Buildings are no longer highlighted.
 	</ChangeLog>
 	<!--Supported values Public, Private, Unlisted-->
 	<AccessLevel Value="Public" />
