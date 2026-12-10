@@ -29,6 +29,8 @@ namespace ChangeInternalRoads
             localization = new InternalRoadLocalization(GameManager.instance.localizationManager);
             localization.Load(assetPath);
             updateSystem.UpdateAt<InternalRoadNativeToolPatchSystem>(SystemUpdatePhase.ToolUpdate);
+            updateSystem.UpdateBefore<InternalRoadPreviewSystem, Game.Tools.GenerateObjectsSystem>(SystemUpdatePhase.Modification1);
+            LogInfo("[NativeTool.Preview] Registered owner preview filter before GenerateObjectsSystem in Modification1.");
             updateSystem.UpdateAt<InternalRoadOptionsUISystem>(SystemUpdatePhase.UIUpdate);
         }
 
