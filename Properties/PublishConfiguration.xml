@@ -23,7 +23,7 @@ Replace or upgrade these internal networks inside buildings:
 	<Thumbnail Value="Properties/Thumbnail.png" />
 	<!--Screenshot, can be set multiple times-->
 	<Screenshot Value="Properties/Screenshots/01-road.jpg" />
-	<Screenshot Value="Properties/Screenshots/02-bus-upgrade.jpg" />
+	<Screenshot Value="Properties/Screenshots/02-airport-overview.jpg" />
 	<Screenshot Value="Properties/Screenshots/03-rail.jpg" />
 	<!--Link to the forum post where the mod can be discussed-->
 	<ForumLink Value="https://forum.paradoxplaza.com/forum/threads/change-internal-roads.1928048/" />
