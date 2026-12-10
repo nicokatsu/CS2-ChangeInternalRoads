@@ -358,7 +358,7 @@ namespace ChangeInternalRoads.Systems
             }
 
             lastRaycastLogKey = key;
-            Mod.LogDebugInfo($"[NativeTool] Replace raycast patched targetPrefab={targetPrefab.name} oldFlags={oldFlags} newFlags={newFlags} note=\"IgnoreSecondary removed for internal subnet picking; vanilla owner highlighting is left untouched.\"");
+            Mod.LogDebugInfo($"[NativeTool] Replace raycast patched targetPrefab={targetPrefab.name} oldFlags={oldFlags} newFlags={newFlags}.");
         }
 
         private Entity GetBestCandidateEdge(Entity entity, RaycastHit hit)
@@ -554,7 +554,20 @@ namespace ChangeInternalRoads.Systems
 
         private static bool IsAllowedEdge(Entity edge)
         {
-            return AllowedEdges.ContainsEdge(edge, UnityEngine.Time.frameCount);
+            return AllowedEdges.TryGetByEdge(edge, UnityEngine.Time.frameCount, out _);
+        }
+
+        internal static bool TryGetPreviewOwner(Entity edge, Entity targetPrefab, out Entity owner)
+        {
+            owner = Entity.Null;
+            if (!AllowedEdges.TryGetByEdge(edge, UnityEngine.Time.frameCount, out var allowed) ||
+                allowed.TargetPrefab != targetPrefab)
+            {
+                return false;
+            }
+
+            owner = allowed.Owner;
+            return true;
         }
 
         private static bool HasRecentAllowedEdge()
@@ -686,7 +699,7 @@ namespace ChangeInternalRoads.Systems
                 }
             }
 
-            public bool ContainsEdge(Entity edge, int frame)
+            public bool TryGetByEdge(Entity edge, int frame, out AllowedInternalEdge result)
             {
                 lock (sync)
                 {
@@ -700,11 +713,13 @@ namespace ChangeInternalRoads.Systems
 
                         if (allowed.Edge == edge)
                         {
+                            result = allowed;
                             return true;
                         }
                     }
                 }
 
+                result = default;
                 return false;
             }
 
